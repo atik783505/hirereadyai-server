@@ -8,13 +8,13 @@ const PROVIDERS = {
   groq: {
     key: () => process.env.GROQ_API_KEY,
     base: 'https://api.groq.com/openai/v1',
-    model: () => process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+    model: () => process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
     costPer1M: 0,
   },
   gemini: {
     key: () => process.env.GEMINI_API_KEY,
     base: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    model: () => process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+    model: () => process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     costPer1M: 0,
   },
   openrouter: {

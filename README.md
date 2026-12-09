@@ -8,6 +8,11 @@ rubric score after every answer.
 > No tool can guarantee a job. HireReady helps you prepare honestly and explain
 > your projects with confidence.
 
+## Live
+
+- App: https://hirereadyai-client.vercel.app
+- API: https://hirereadyai-server.vercel.app (health: `/api/health`)
+
 ## Repos
 
 - Frontend: https://github.com/atik783505/hirereadyai-client (`client/`, Next.js, port 3000)
