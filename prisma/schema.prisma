@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mongodb"
+  url = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ApplicationStatus {
+  APPLIED
+  INTERVIEW
+  REJECTED
+  OFFER
+}
+
+enum SessionStatus {
+  ACTIVE
+  FINISHED
+}
+
+model User {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  name String
+  email String @unique
+  passwordHash String
+  role Role @default(USER)
+  targetRole String?
+  level String?
+  language String @default("Banglish")
+  createdAt DateTime @default(now())
+  cvs Cv[]
+  jobMatches JobMatch[]
+  applications Application[]
+  sessions InterviewSession[]
+  aiLogs AiUsageLog[]
+}
+
+model Cv {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName String
+  extractedText String
+  score Int
+  analysisJson Json?
+  provider String?
+  createdAt DateTime @default(now())
+  jobMatches JobMatch[]
+  @@index([userId, createdAt])
+}
+
+model JobMatch {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cvId String? @db.ObjectId
+  cv Cv? @relation(fields: [cvId], references: [id])
+  company String?
+  roleTitle String?
+  jobDescription String
+  matchScore Int
+  matchedSkills String[]
+  missingSkills String[]
+  studyPlanJson Json?
+  coverLetter String?
+  provider String?
+  createdAt DateTime @default(now())
+  applications Application[]
+  @@index([userId, createdAt])
+}
+
+model Application {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobMatchId String? @db.ObjectId
+  jobMatch JobMatch? @relation(fields: [jobMatchId], references: [id])
+  company String
+  roleTitle String
+  status ApplicationStatus @default(APPLIED)
+  appliedDate DateTime @default(now())
+  notes String?
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+model InterviewSession {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleTitle String
+  level String @default("Junior")
+  language String @default("Banglish")
+  type String @default("Mixed")
+  totalScore Int?
+  reportJson Json?
+  status SessionStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  endedAt DateTime?
+  messages InterviewMessage[]
+  @@index([userId, createdAt])
+}
+
+model InterviewMessage {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  sessionId String @db.ObjectId
+  session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender String
+  content String
+  score Int?
+  feedback String?
+  topic String?
+  createdAt DateTime @default(now())
+  @@index([sessionId, createdAt])
+}
+
+model QuestionBank {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  category String
+  level String @default("Junior")
+  language String @default("English")
+  question String
+  expectedPoints String[]
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  @@index([category, level])
+}
+
+model AiUsageLog {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String? @db.ObjectId
+  user User? @relation(fields: [userId], references: [id])
+  provider String
+  model String
+  feature String
+  inputTokens Int @default(0)
+  outputTokens Int @default(0)
+  costEstimate Float @default(0)
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+  @@index([provider, createdAt])
+}
