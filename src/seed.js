@@ -28,7 +28,7 @@ Education: HSC, Dhaka.`;
 
 const SAMPLE_JD = `Junior Full Stack Developer at a Dhaka software company. Requirements: JavaScript, React, Next.js, Node.js, Express, MongoDB, REST API, Git, Tailwind CSS. Nice to have: TypeScript, Prisma, testing with Jest, Docker, English communication. You will build e-commerce features, fix bugs, write clean code and join daily standups.`;
 
-async function main() {
+async function runSeed() {
   const admin = await prisma.user.upsert({
     where: { email: 'admin@demo.com' }, update: {},
     create: { name: 'Demo Admin', email: 'admin@demo.com', passwordHash: await bcrypt.hash('Admin123!', 10), role: 'ADMIN', targetRole: 'Admin', level: 'Mid', language: 'English' },
@@ -86,9 +86,15 @@ async function main() {
       ],
     });
   }
-  console.log('Seeded HireReady AI.');
-  console.log('Demo logins: user@demo.com/User123!  admin@demo.com/Admin123!  (change before real use)');
-  console.log(`Questions: ${questions.length}, demo CV score: ${cv.score}, job match: ${match.matchScore}%`);
+  const result = { questions: questions.length, demoCvScore: cv.score, jobMatch: match.matchScore };
+  console.log('Seeded HireReady AI.', result);
+  return result;
 }
 
-main().catch((e) => { console.error(e); process.exit(1); }).finally(() => prisma.$disconnect());
+if (require.main === module) {
+  runSeed()
+    .then(() => console.log('Demo logins: user@demo.com/User123!  admin@demo.com/Admin123!  (change before real use)'))
+    .catch((e) => { console.error(e); process.exit(1); })
+    .finally(() => prisma.$disconnect());
+}
+module.exports = { runSeed };
